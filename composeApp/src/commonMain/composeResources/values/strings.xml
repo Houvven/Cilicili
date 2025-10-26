@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<resources>
+    <string name="app_name" notranslate="true">Cilicili</string>
+    <string name="home">Home</string>
+    <string name="following">Following</string>
+    <string name="me">Me</string>
+    <string name="login">Login</string>
+
+    <string name="search">Search</string>
+    <string name="hot_topics">Hot Topics</string>
+    <string name="search_history">Search History</string>
+    <string name="discover_more">Discover More</string>
+
+    <string name="summary">Summary</string>
+    <string name="comments">Comments</string>
+
+    <string name="home_tab1">Live</string>
+    <string name="home_tab2">For You</string>
+    <string name="home_tab3">Trending</string>
+    <string name="home_tab4">Anime</string>
+    <string name="home_tab5">Film &amp; TV</string>
+</resources>

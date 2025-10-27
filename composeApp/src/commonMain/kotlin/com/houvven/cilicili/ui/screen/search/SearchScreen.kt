@@ -10,13 +10,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -40,9 +37,8 @@ import cilicili.composeapp.generated.resources.search
 import cilicili.composeapp.generated.resources.search_history
 import com.houvven.cilicili.CiliciliTheme
 import com.houvven.cilicili.LocalNavController
+import com.houvven.cilicili.components.NavBackButton
 import com.houvven.cilicili.components.SearchBox
-import com.houvven.cilicili.icons.CiliIcons
-import com.houvven.cilicili.icons.NavBack
 import com.houvven.cilicili.utils.buildHighlightedText
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -94,16 +90,7 @@ private fun SearchScreenTopBar(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(4.dp)
     ) {
-        IconButton(onClick = {
-            navController?.popBackStack()
-        }) {
-            Icon(
-                modifier = Modifier.size(16.dp),
-                imageVector = CiliIcons.NavBack,
-                contentDescription = null,
-                tint = CiliciliTheme.colorScheme.inactive
-            )
-        }
+        NavBackButton(navController)
 
         SearchBox(
             modifier = Modifier

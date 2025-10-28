@@ -6,7 +6,16 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class HotSearch(
     @SerialName("show_name")
-    val showName: String
+    val showName: String,
+
+    @SerialName("icon")
+    val icon: String? = null
+)
+
+@Serializable
+data class HotSearchesResult(
+    @SerialName("list")
+    val list: List<HotSearch>
 )
 
 @Serializable

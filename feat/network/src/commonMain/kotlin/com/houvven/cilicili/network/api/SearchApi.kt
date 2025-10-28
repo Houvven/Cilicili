@@ -2,6 +2,7 @@ package com.houvven.cilicili.network.api
 
 import com.houvven.cilicili.network.json
 import com.houvven.cilicili.network.model.HotSearch
+import com.houvven.cilicili.network.model.HotSearchesResult
 import com.houvven.cilicili.network.model.SearchSuggest
 import com.houvven.cilicili.network.model.result.ResponseResult
 import de.jensklingenberg.ktorfit.http.GET
@@ -20,6 +21,12 @@ interface SearchApi {
 
     @GET("https://s.search.bilibili.com/main/suggest")
     suspend fun getSearchSuggest(@Query term: String): HttpResponse
+
+    /**
+     * @param limit default: 20, max: 100
+     */
+    @GET("x/v2/search/trending/ranking")
+    suspend fun getHotSearches(@Query limit: Int? = null): ResponseResult<HotSearchesResult>
 }
 
 suspend fun SearchApi.getSearchSuggestWrapper(term: String): List<SearchSuggest> {

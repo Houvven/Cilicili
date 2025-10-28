@@ -11,8 +11,9 @@ data class ColorScheme internal constructor(
     val background: Color,
     val surface: Color,
     val onSurface: Color,
+    val surfaceContainer: Color,
     val inactive: Color,
-    val outline: Color
+    val outline: Color,
 ) {
 
     fun toMaterial3ColorScheme(dark: Boolean): androidx.compose.material3.ColorScheme {
@@ -22,7 +23,8 @@ data class ColorScheme internal constructor(
                 background = background,
                 surface = surface,
                 onSurface = onSurface,
-                outline = outline
+                outline = outline,
+                surfaceContainer = surfaceContainer
             )
         } else {
             material3LightColorScheme(
@@ -30,7 +32,8 @@ data class ColorScheme internal constructor(
                 background = background,
                 surface = surface,
                 onSurface = onSurface,
-                outline = outline
+                outline = outline,
+                surfaceContainer = surfaceContainer
             )
         }
     }
@@ -41,6 +44,7 @@ fun lightColorScheme(
     background: Color = Color(244, 244, 244),
     surface: Color = Color(255, 255, 255),
     onSurface: Color = Color(0, 0, 0),
+    surfaceLow: Color = Color(249, 250, 251),
     inactive: Color = Color(100, 100, 100),
     outline: Color = Color(200, 200, 200)
 ) = ColorScheme(
@@ -48,6 +52,7 @@ fun lightColorScheme(
     background = background,
     surface = surface,
     onSurface = onSurface,
+    surfaceContainer = surfaceLow,
     inactive = inactive,
     outline = outline
 )
@@ -57,6 +62,7 @@ fun darkColorScheme(
     background: Color = Color(20, 20, 20),
     surface: Color = Color(40, 40, 40),
     onSurface: Color = Color(255, 255, 255),
+    surfaceLow: Color = Color(30, 30, 30),
     inactive: Color = Color(150, 150, 150),
     outline: Color = Color(80, 80, 80)
 ) = ColorScheme(
@@ -64,6 +70,7 @@ fun darkColorScheme(
     background = background,
     surface = surface,
     onSurface = onSurface,
+    surfaceContainer = surfaceLow,
     inactive = inactive,
     outline = outline
 )

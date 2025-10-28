@@ -1,9 +1,11 @@
 package com.houvven.cilicili.components
 
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -28,7 +30,8 @@ fun SearchBox(
     query: String,
     onQueryChange: (String) -> Unit,
     modifier: Modifier = Modifier,
-    placeholder: String? = null
+    enabled: Boolean = true,
+    placeholder: String? = null,
 ) {
     val textStyle = TextStyle(
         color = CiliciliTheme.colorScheme.inactive,
@@ -37,9 +40,11 @@ fun SearchBox(
 
     BasicTextField(
         modifier = modifier,
+        enabled = enabled,
         value = query,
         onValueChange = onQueryChange,
         textStyle = textStyle,
+        singleLine = true,
     ) { innerContent ->
         Box(
             modifier = Modifier
@@ -52,11 +57,12 @@ fun SearchBox(
                 .padding(8.dp)
         ) {
             Row(
+                modifier = Modifier.height(20.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 Icon(
-                    modifier = Modifier.size(16.dp),
+                    modifier = Modifier.size(16.dp).padding(start = 2.dp),
                     imageVector = CiliIcons.Search,
                     contentDescription = null,
                     tint = CiliciliTheme.colorScheme.inactive
@@ -72,7 +78,12 @@ fun SearchBox(
                 }
                 if (query.isNotEmpty()) {
                     Icon(
-                        modifier = Modifier.size(16.dp),
+                        modifier = Modifier
+                            .size(16.dp)
+                            .padding(end = 2.dp)
+                            .clickable(indication = null, interactionSource = null) {
+                                onQueryChange("")
+                            },
                         imageVector = Icons.Default.Clear,
                         contentDescription = null,
                         tint = CiliciliTheme.colorScheme.inactive

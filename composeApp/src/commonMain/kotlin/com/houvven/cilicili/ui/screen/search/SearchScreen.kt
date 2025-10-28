@@ -7,34 +7,41 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavController
 import cilicili.composeapp.generated.resources.Res
-import cilicili.composeapp.generated.resources.discover_more
 import cilicili.composeapp.generated.resources.hot_topics
 import cilicili.composeapp.generated.resources.search
 import cilicili.composeapp.generated.resources.search_history
+import coil3.compose.AsyncImage
 import com.houvven.cilicili.CiliciliTheme
 import com.houvven.cilicili.LocalNavController
 import com.houvven.cilicili.components.NavBackButton
@@ -54,15 +61,20 @@ fun SearchScreen() {
                 query = state.query,
                 defaultQuery = state.defaultQuery,
                 onQueryChange = viewModel::updateQuery,
-                onSearchRequest = { viewModel.submitSearch() }
+                onSearchSubmitRequest = { viewModel.submitSearch() }
             )
         }
     ) { innerPadding ->
         Column(modifier = Modifier.padding(innerPadding)) {
-            if (state.suggestions.isEmpty()) {
-                SearchEmptyContent(state)
+            if (state.isSearching) {
+                //
+            } else if (state.suggestions.isEmpty()) {
+                SearchScreenContent(state = state, onSearchSubmitRequest = viewModel::submitSearch)
             } else {
-                SearchSuggestItemsContent(state)
+                SearchSuggestItemsContent(
+                    state = state,
+                    onSearchSubmitRequest = viewModel::submitSearch
+                )
             }
         }
     }
@@ -73,7 +85,7 @@ private fun SearchScreenTopBar(
     query: String,
     defaultQuery: String,
     onQueryChange: (String) -> Unit,
-    onSearchRequest: () -> Unit,
+    onSearchSubmitRequest: () -> Unit,
     navController: NavController? = LocalNavController.current
 ) {
     val focusRequester = remember { FocusRequester() }
@@ -84,7 +96,6 @@ private fun SearchScreenTopBar(
 
     Row(
         modifier = Modifier
-            .height(TopAppBarDefaults.MediumAppBarExpandedHeight)
             .background(CiliciliTheme.colorScheme.surface)
             .statusBarsPadding(),
         verticalAlignment = Alignment.CenterVertically,
@@ -101,7 +112,7 @@ private fun SearchScreenTopBar(
             placeholder = defaultQuery
         )
 
-        TextButton(onClick = onSearchRequest) {
+        TextButton(onClick = onSearchSubmitRequest) {
             Text(text = stringResource(Res.string.search))
         }
     }
@@ -109,25 +120,90 @@ private fun SearchScreenTopBar(
 
 
 @Composable
-private fun SearchEmptyContent(state: SearchState) {
-    Column {
-        Text(text = stringResource(Res.string.hot_topics))
-
-        if (state.searchHistories.isNotEmpty()) {
-            Text(text = stringResource(Res.string.search_history))
-            FlowRow {
-                state.searchHistories.forEach { history ->
+private fun SearchScreenContent(state: SearchState, onSearchSubmitRequest: (String) -> Unit) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(CiliciliTheme.colorScheme.surface)
+            .padding(horizontal = 16.dp, vertical = 4.dp),
+        verticalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        Text(
+            text = stringResource(Res.string.hot_topics),
+            fontWeight = FontWeight.Bold
+        )
+        FlowRow(
+            maxItemsInEachRow = 2,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            state.hotSearches.forEach { topic ->
+                Row(
+                    modifier = Modifier
+                        .weight(1f)
+                        .clip(RoundedCornerShape(8.dp))
+                        .clickable {
+                            onSearchSubmitRequest(topic.showName)
+                        }
+                        .padding(horizontal = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = topic.showName,
+                        fontSize = 14.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    Spacer(Modifier.width(4.dp))
+                    topic.icon?.let { icon ->
+                        AsyncImage(
+                            modifier = Modifier.weight(1f, fill = false)
+                                .size(16.dp),
+                            model = icon,
+                            contentDescription = null
+                        )
+                    }
                 }
             }
         }
 
-        Text(text = stringResource(Res.string.discover_more))
+        if (state.searchHistories.isNotEmpty()) {
+            Spacer(Modifier.height(4.dp))
+            Text(
+                text = stringResource(Res.string.search_history),
+                fontWeight = FontWeight.Bold
+            )
+            FlowRow(
+                modifier = Modifier.padding(top = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                state.searchHistories.forEach { history ->
+                    Box(
+                        modifier = Modifier
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(CiliciliTheme.colorScheme.surfaceContainer)
+                            .clickable {
+                                onSearchSubmitRequest(history.query)
+                            }
+                    ) {
+                        Text(
+                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            text = history.query,
+                            fontSize = 14.sp
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
 
 @Composable
-private fun SearchSuggestItemsContent(state: SearchState) {
+private fun SearchSuggestItemsContent(
+    state: SearchState,
+    onSearchSubmitRequest: (String) -> Unit
+) {
     LazyColumn(
         modifier = Modifier.background(CiliciliTheme.colorScheme.surface)
     ) {
@@ -135,9 +211,7 @@ private fun SearchSuggestItemsContent(state: SearchState) {
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable {
-
-                    }
+                    .clickable { onSearchSubmitRequest(suggestion.term) }
                     .padding(vertical = 8.dp, horizontal = 16.dp)
             ) {
                 Text(
